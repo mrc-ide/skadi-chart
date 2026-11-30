@@ -28,7 +28,7 @@ export class ZoomLayer extends Layer {
     const isAxisCategorical = makeObjXY(ax => {
       let anyCategorical = false;
       doStartEnd(pos => {
-        const cfgArr = this.prevOutput.chartCfg[ax][pos];
+        const cfgArr = this.prevOutput.chart[ax][pos];
         if (cfgArr.length === 0) return;
         if (cfgArr.length === 1 && cfgArr[0].type === "numerical") return;
         anyCategorical = true;
