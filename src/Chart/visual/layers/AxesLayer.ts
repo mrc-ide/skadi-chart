@@ -261,7 +261,8 @@ export class AxesLayer extends Layer {
         .end();
 
       // Hide the line segment if it is outside the new range. Otherwise we might draw a line onto another band.
-      line.style("display", this.valueInRange(newValueSC, d3Scale) ? null : "none");
+      const display = this.valueInRange(newValueSC, d3Scale) ? null : "none";
+      line.style("display", () => display);
     };
   }
 
