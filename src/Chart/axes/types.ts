@@ -1,5 +1,6 @@
 import { Prettify, XY } from "@/types"
 import { Axes } from "./Axes"
+import { NumberValue } from "@/d3"
 
 
 export type CurrAxis = "xBottom" | "xTop" | "yLeft" | "yRight" | "none"
@@ -49,13 +50,11 @@ export type BaseTickConfig = {
 }
 export type NumericalTickConfig = {
   count: number,
-}
-export type TickConfig<T> = (
-  T extends number ? NumericalTickConfig : {}
-) & {
-  formatter: (val: T, idx: number) => string
+  formatter: (val: NumberValue, idx: number) => string
 } & BaseTickConfig
-
+export type CategoricalTickConfig = {
+  formatter: (val: string, idx: number) => string
+} & BaseTickConfig
 
 
 export type BaseAxisConfiguration = {
@@ -71,13 +70,13 @@ export type ConfigurableNumAxisOptions = (
 
 export type ConfigurableNumAxis = {
   domain: number[],
-  tick: TickConfig<number>,
+  tick: NumericalTickConfig,
 } & ConfigurableNumAxisOptions
 
 export type ConfigurableCatAxis = {
   innerPadding: number,
   domain: string[],
-  tick: TickConfig<string>,
+  tick: CategoricalTickConfig,
   borders: { strokeWidth: number },
 } & BaseAxisConfiguration
 

@@ -94,7 +94,6 @@ import type { Option } from "vue3-select-component";
 import VueSelect from "vue3-select-component";
 import { onMounted, ref, watch } from "vue";
 import { Axes as ChartNew } from "../Chart/axes/Axes";
-import { XorY } from "@/types";
 
 const numericalChart = ref<HTMLDivElement | null>(null);
 const numericalDoubledChart = ref<HTMLDivElement | null>(null);
@@ -106,8 +105,8 @@ const categoricalLineChart = ref<HTMLDivElement | null>(null);
 const barchartXChart = ref<HTMLDivElement | null>(null);
 const barchartYChart = ref<HTMLDivElement | null>(null);
 const barchartXDoubleBarChart = ref<HTMLDivElement | null>(null);
+const mathJaxChart = ref<HTMLDivElement | null>(null)
 
-const mathJaxChart = ref<HTMLDivElement | null>(null);
 const stressTestChart = ref<HTMLDivElement | null>(null);
 
 const drawOrigin = ref({ x: true, y: true });
@@ -123,6 +122,7 @@ enum ChartType {
   BarchartX = "barchartX",
   BarchartY = "barchartY",
   BarchartXDoubleBar = "barchartXDoubleBar",
+  MathJax = "mathJax",
 }
 
 const chartTypes: Record<ChartType, string> = {
@@ -136,6 +136,7 @@ const chartTypes: Record<ChartType, string> = {
   [ChartType.BarchartX]: "Double nested and single nested x axes, 1 numerical y",
   [ChartType.BarchartY]: "Double nested and single nested y axes, 1 numerical x",
   [ChartType.BarchartXDoubleBar]: "Double nested x axes, numerical y, two levels of bars",
+  [ChartType.MathJax]: "MathJax formatted x-axis",
 };
 
 const selectedChartTypes = ref<ChartType[]>(Object.keys(chartTypes) as ChartType[]);
@@ -154,37 +155,16 @@ const chartContainers: Record<ChartType, typeof numericalChart> = {
   [ChartType.BarchartX]: barchartXChart,
   [ChartType.BarchartY]: barchartYChart,
   [ChartType.BarchartXDoubleBar]: barchartXDoubleBarChart,
-};
-
-const xCategories = ["A", "B", "C"];
-const yCategories = ["Category A", "Category B"];
-
-const renderMathJaxChart = () => {
-  // new ChartNew("catNumXNumY", container)
-    // .startData()
-    // .registerLines(lines)
-    // .startConfig()
-    // .configureScales({
-    //   x: { extents: extents.x, log: logScale.value.x },
-    //   y: { extents: extents.y, log: logScale.value.y },
-    // })
-    // .configureTicks({
-    //   x: { numerical: { formatter: (num) => `$${num}^{1}$`, enableMathJax: true } },
-    //   y: { numerical: { specifier: ".1f", padding: 2, size: 5, count: 20 } },
-    // })
-    // .startVisual()
-    // .addAxes()
-    // .addTraces()
-    // .startInteractive()
-    // .end();
+  [ChartType.MathJax]: mathJaxChart,
 };
 
 const renderChart = (chartType: ChartType) => {
   const container = chartContainers[chartType].value;
 
-  if (!container) {
-    return;
-  }
+  if (!container) return;
+
+  const xCategories = ["A", "B", "C"];
+  const yCategories = ["Category A", "Category B"];
 
   const extents = { x: { lower: -10, upper: 10 }, y: { lower: -250, upper: 250 } };
 
@@ -221,7 +201,7 @@ const renderChart = (chartType: ChartType) => {
         y: { start: [[extents.y.lower, extents.y.upper]] }
       })
       .configureTicks({
-        x: { start: [{ size: 10, translate: 10, count: 4 }] },
+        x: { start: [{ size: 10, translate: 10, count: 4, formatter: (val) => val.toFixed(1) }] },
         y: { start: [{ size: 10, translate: 10 }] }
       })
       .startVisual()
@@ -547,6 +527,9 @@ const renderChart = (chartType: ChartType) => {
           start: [{ label: { text: "Y numerical label", translate: 5 }, drawOrigin: drawOrigin.value.y }],
         }
       })
+      .configureTicks({
+        x: { start: [{ formatter: (val) => val.toLowerCase(), translate: 4 }, {}] },
+      })
       .configureDomain({
         x: {
           start: [
@@ -642,6 +625,33 @@ const renderChart = (chartType: ChartType) => {
       .addZoom()
       .end();
     break;
+    case ChartType.MathJax:
+      ChartNew.start()
+        .xBottom().numerical()
+        .yLeft().numerical()
+        .startHtml()
+        .addElement(container)
+        .startData()
+        .registerLines(lines)
+        .startConfig()
+        .configureAxes({
+          x: { start: [{ label: { text: "Time", translate: 20 }, drawOrigin: drawOrigin.value.x }] },
+          y: { start: [{ label: { text: "Value", translate: 20 }, drawOrigin: drawOrigin.value.y }] },
+        })
+        .configureDomain({
+          x: { start: [[extents.x.lower, extents.x.upper]] },
+          y: { start: [[extents.y.lower, extents.y.upper]] }
+        })
+        .configureTicks({
+          x: { start: [{ size: 10, translate: 10, enableMathJax: true, formatter: (num) => `$${num}^{1}$` }] },
+          y: { start: [{ size: 10, translate: 10, count: 4 }] },
+        })
+        .startVisual()
+        .addAxes()
+        .addTraces()
+        .startInteractive()
+        .end();
+      break;
   }
 };
 
@@ -694,13 +704,10 @@ watch(selectedChartTypes, (newChartTypes) => {
 });
 
 watch(drawOrigin, () => {
-  // renderMathJaxChart();
   selectedChartTypes.value.forEach(renderChart);
 }, { deep: true });
 
 onMounted(() => {
   selectedChartTypes.value.forEach(renderChart);
-
-  // renderMathJaxChart();
 });
 </script>
