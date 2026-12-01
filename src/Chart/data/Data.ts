@@ -12,6 +12,9 @@ import {
 import { Config } from "../config/Config";
 import { CurrOutput as PrevOutput } from "../html/types";
 import { ChartType } from "../axes/types";
+import { userAxisToAxPos } from "../axes/utils";
+import { doXY } from "@/helpers";
+import { defaultPos } from "../axes/defaults";
 
 export class Data<CType extends ChartType, Flags extends CurrFlags> {
   private lines: Lines = [];
@@ -27,6 +30,7 @@ export class Data<CType extends ChartType, Flags extends CurrFlags> {
   // TODO validate all points of lines, scatterPoints and bars for negative value
   // if log axis is on. Not sure if this is worth it
   registerLines = (lines: Lines) => {
+    this.validateLines(lines);
     this.lines.push(...lines);
     type NewFlags = MixNewFlags<CurrFlags, Flags, { hasLines: true }>;
     return this as This<CType, NewFlags>;
@@ -55,5 +59,30 @@ export class Data<CType extends ChartType, Flags extends CurrFlags> {
       dataState,
     } as CurrOutput;
     return Config.start<CType, Flags>(output);
+  };
+
+  // Runtime validation of types
+  private validateLines = (lines: Lines) => {
+    // Test the coordinate types of one representative point per line
+    for (const line of lines) {
+      const points = line.points;
+      if (points.length === 0) continue;
+      const point = points[0];
+
+      doXY((ax) => {
+        const axisName = line.axisName?.[ax] ?? defaultPos[ax]
+        const { position } = userAxisToAxPos(axisName);
+        const coords = point[ax];
+        for (let i = 0; i < coords.length; i++) {
+          const axisType = this.prevOutput.chart[ax][position][i].type
+          const coordType = typeof coords[i];
+          if (axisType === "numerical" && coordType !== "number") {
+            throw new Error(`Invalid coordinate type for numerical axis on ${axisName}: expected number, got ${coordType}`);
+          } else if (axisType === "categorical" && coordType !== "string") {
+            throw new Error(`Invalid coordinate type for categorical axis on ${axisName}: expected string, got ${coordType}`);
+          }
+        }
+      });
+    }
   };
 };

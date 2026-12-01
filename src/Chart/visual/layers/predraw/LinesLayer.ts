@@ -7,6 +7,7 @@ import { userAxisToAxPos } from "@/Chart/axes/utils";
 import { Point, ScaleNumeric, XY } from "@/types";
 import { doXYStartEnd, makeObjXYStartEnd } from "@/helpers";
 import { customLineGenerator } from "../helpers/lines";
+import { defaultPos } from "@/Chart/axes/defaults";
 
 // The LinesLayer class handles shared lines data depended upon by TracesLayer and AreaLayer.
 
@@ -49,12 +50,12 @@ export class LinesLayer extends PredrawLayer {
 
   private updateLowResLinesSC = () => {
     const linesSC = this.linesDC.map(lDC => {
-      const axisNameX = lDC.axisName?.x || "xBottom";
+      const axisNameX = lDC.axisName?.x || defaultPos.x;
       const { position: xPos } = userAxisToAxPos(axisNameX);
       const configX = this.prevOutput.chart["x"][xPos];
       const scaleX = this.scalesLayer.scale("x", xPos, ...configX.map(c => c.type));
 
-      const axisNameY = lDC.axisName?.y || "yLeft";
+      const axisNameY = lDC.axisName?.y || defaultPos.y;
       const { position: yPos } = userAxisToAxPos(axisNameY);
       const configY = this.prevOutput.chart["y"][yPos];
       const scaleY = this.scalesLayer.scale("y", yPos, ...configY.map(c => c.type));
