@@ -6,7 +6,7 @@ import { CoreLayer, CoreLayers, PredrawLayer, PredrawLayers, VisualLayer } from 
 import { getInner } from "@/Chart/html/utils";
 import { AxisUtil, doXYStartEnd, makeObjXY, PositionUtil } from "@/helpers";
 import { CatScales, NumScales, Scales } from "./predraw/ScalesLayer";
-import { AxisConfiguration, ConfigurableCatAxis, ConfigurableNumAxis, NumericalTickConfig } from "@/Chart/axes/types";
+import { AxisConfiguration, CategoricalTickConfig, ConfigurableCatAxis, ConfigurableNumAxis, NumericalTickConfig, TickFormatterFn } from "@/Chart/axes/types";
 import { ZoomProperties } from "./predraw/PredrawLayer";
 import { animationDuration } from "@/Chart/interactive/constants";
 import { scaleIsNumerical, scaleIsCategorical, scaleIsNestedCategorical, getScalesOnAxis } from "./helpers/scales";
@@ -57,15 +57,14 @@ export class AxesLayer extends Layer {
       let axisCall: d3.Axis<string> | d3.Axis<d3.NumberValue>
 
       if (currAxisCfg.type === "categorical") {
-        const { formatter, enableMathJax } = currAxisCfg.tick;
-        axisCall = axisCons(scale.scale as ScaleCategorical);
-        axisCall.tickFormat(enableMathJax ? () => "" : formatter);
+        const { tick } = currAxisCfg;
+        axisCall = axisCons(scale.scale as ScaleCategorical)
+          .tickFormat(tick.enableMathJax ? () => "" : tick.formatter);
       } else {
-        const { count, formatter, enableMathJax } = currAxisCfg.tick;
+        const { tick } = currAxisCfg;
         axisCall = axisCons(scale.scale as ScaleNumeric)
-          .ticks(count);
-
-        axisCall.tickFormat(enableMathJax ? () => "" : formatter);
+          .ticks(tick.count)
+          .tickFormat(tick.enableMathJax ? () => "" : this.formatNumTick(currAxisCfg.tick));
       }
 
       // TODO default tick counts based on width of element
@@ -299,7 +298,7 @@ export class AxesLayer extends Layer {
       .attr("y", tickConfig.translate)
       .append("xhtml:span")
       .attr("class", "tick-mathjax")
-      .text((d, i) => tickConfig.formatter(d, i));
+      .text(this.formatNumTick(tickConfig));
     MathJax.typesetPromise().then(() => {
       const spanNodes = this.coreLayers[CoreLayer.Svg]
         .selectAll("span.tick-mathjax")
@@ -311,4 +310,9 @@ export class AxesLayer extends Layer {
       });
     });
   };
+
+  private formatNumTick = (tickCfg: NumericalTickConfig) => {
+    const { formatter } = tickCfg;
+    return typeof formatter === "string" ? d3.format(formatter) : formatter
+  }
 }

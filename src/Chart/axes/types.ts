@@ -42,7 +42,7 @@ export type This<Flags extends CurrFlags, CType extends ChartType> =
   Omit<Axes<Flags, CType>, MethodsToRemove<Flags>>
 
 
-
+export type TickFormatterFn<T> = (val: T, idx: number) => string
 export type BaseTickConfig = {
   translate: number,
   size: number,
@@ -50,10 +50,10 @@ export type BaseTickConfig = {
 }
 export type NumericalTickConfig = {
   count: number,
-  formatter: (val: NumberValue, idx: number) => string
+  formatter: string | TickFormatterFn<NumberValue>
 } & BaseTickConfig
 export type CategoricalTickConfig = {
-  formatter: (val: string, idx: number) => string
+  formatter: TickFormatterFn<string>
 } & BaseTickConfig
 
 

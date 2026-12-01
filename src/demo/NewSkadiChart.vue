@@ -644,12 +644,13 @@ const renderChart = (chartType: ChartType) => {
         })
         .configureTicks({
           x: { start: [{ size: 10, translate: 10, enableMathJax: true, formatter: (num) => `$${num}^{1}$` }] },
-          y: { start: [{ size: 10, translate: 10, count: 4 }] },
+          y: { start: [{ size: 10, translate: 10, count: 4, formatter: ".2f" }] },
         })
         .startVisual()
         .addAxes()
         .addTraces()
         .startInteractive()
+        .addZoom()
         .end();
       break;
   }
