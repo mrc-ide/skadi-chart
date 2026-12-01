@@ -42,9 +42,18 @@ export class ZoomLayer extends Layer {
         + "categorical"
       );
     }
+    const isAxisMathjax = makeObjXY(ax => {
+      let anyMathjax = false;
+      doStartEnd(pos => {
+        const cfgArr = this.prevOutput.chart[ax][pos];
+        if (cfgArr.length === 0) return;
+        if (cfgArr.some(cfg => cfg.tick.enableMathJax)) anyMathjax = true;
+      });
+      return anyMathjax;
+    });
 
     doXY(ax => {
-      if (isAxisCategorical[ax]) {
+      if (isAxisCategorical[ax] || isAxisMathjax[ax]) {
         this.options.lockAxis = ax;
       }
     });
