@@ -20,6 +20,14 @@ export const axPosToUserAxis = ({ axis, position }: AxPos): CurrAxisNoNone => {
   throw new Error("Not a valid axis or position");
 };
 
-export const deepCopy = <T>(obj: T) => {
-  return JSON.parse(JSON.stringify(obj)) as T;
+export const deepCopy = <T>(obj: T): T => {
+  if (Array.isArray(obj)) {
+    return obj.map(value => deepCopy(value)) as T;
+  }
+  if (obj !== null && typeof obj === "object") {
+    return Object.fromEntries(
+      Object.entries(obj).map(([key, value]) => [key, deepCopy(value)])
+    ) as T;
+  }
+  return obj;
 };
