@@ -45,11 +45,11 @@ export type TickFormatterFn<T> = (val: T, idx: number) => string
 export type BaseTickConfig = {
   translate: number,
   size: number,
-  enableMathJax: boolean,
 }
 export type NumericalTickConfig = {
   count: number,
-  formatter: string | TickFormatterFn<number>
+  formatter: string | TickFormatterFn<number>,
+  enableMathJax: boolean,
 } & BaseTickConfig
 export type CategoricalTickConfig = {
   formatter: TickFormatterFn<string>

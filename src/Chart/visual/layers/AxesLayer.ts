@@ -59,7 +59,7 @@ export class AxesLayer extends Layer {
       if (currAxisCfg.type === "categorical") {
         const { tick } = currAxisCfg;
         axisCall = axisCons(scale.scale as ScaleCategorical)
-          .tickFormat(tick.enableMathJax ? () => "" : tick.formatter);
+          .tickFormat(tick.formatter);
       } else {
         const { tick } = currAxisCfg;
         axisCall = axisCons(scale.scale as ScaleNumeric)
