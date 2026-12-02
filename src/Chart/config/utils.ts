@@ -1,7 +1,9 @@
 import { DeepPartialRecord, Prettify, XY } from "@/types";
-import { doXYStartEnd } from "@/helpers";
+import { doXY, doXYStartEnd } from "@/helpers";
 import { AxisConfiguration, ChartSettings, StartEnd } from "../axes/types";
 import { CurrOutput as PrevOutput } from "@/Chart/data/types";
+import { userAxisToAxPos } from "../axes/utils";
+import { defaultPos } from "../axes/defaults";
 
 type Dict = Record<string, unknown>
 
@@ -138,4 +140,34 @@ export const validateDomainLog = (prevOutput: PrevOutput) => {
       })
     }
   });
+};
+
+// Ensure that coords lie within the configured domain
+export const validateDomainInclusion = (prevOutput: PrevOutput) => {
+  // TODO: Validate domain inclusion for scatter plots, bar charts.
+  const lines = prevOutput.dataState.lines;
+  for (const line of lines) {
+    for (const point of line.points) {
+      doXY((ax) => {
+        const axisName = line.axisName?.[ax] ?? defaultPos[ax]
+        const { position } = userAxisToAxPos(axisName);
+        const coords = point[ax];
+        for (let i = 0; i < coords.length; i++) {
+          const axisCfg = prevOutput.chart[ax][position][i];
+          const { type: axisType } = axisCfg;
+          if (!axisType) throw new Error(`Axis type not found for ${axisName}`);
+          if (axisType === "numerical") {
+            const coord = coords[i] as number;
+            if (coord < axisCfg.domain[0] || coord > axisCfg.domain[1]) {
+              throw new Error(`Coordinate ${coord} out of domain for ${axisType} axis on ${axisName}`);
+            }
+          } else if (axisType === "categorical") {
+            if (!axisCfg.domain.includes(coords[i] as string)) {
+              throw new Error(`Coordinate ${coords[i]} not in domain for ${axisType} axis on ${axisName}: expected one of ${axisCfg.domain.join(", ")}`);
+            }
+          }
+        }
+      });
+    }
+  }
 };
