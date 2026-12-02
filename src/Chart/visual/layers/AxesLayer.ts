@@ -89,6 +89,9 @@ export class AxesLayer extends Layer {
 
       if (currAxisCfg.type === "numerical" && currAxisCfg.tick.enableMathJax) {
         const scale = (axisCall as Axis<NumberValue>).scale() as ScaleNumeric;
+        if (axis.curr() !== "x") {
+          console.warn("enableMathJax is currently only implemented for the x axis");
+        }
         this.drawMathJaxTicks(scale, currAxisCfg.tick, axisGElement);
       }
 
@@ -284,10 +287,6 @@ export class AxesLayer extends Layer {
     tickConfig: NumericalTickConfig,
     axisGElement: d3.Selection<SVGGElement, Point, null, undefined>,
   ) => {
-    console.warn(
-      "enableMathJax is currently not compatible with zoom layer" +
-      " and is only available for the x axis"
-    );
     axisGElement
       .selectAll("g")
       .data(scale.ticks(tickConfig.count))
