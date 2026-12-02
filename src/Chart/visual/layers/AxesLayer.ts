@@ -1,19 +1,19 @@
 import * as d3 from "@/d3";
 import { Layer } from "@/Chart/visual/layers/Layer";
-import { D3Selection, ScaleCategorical, ScaleNumeric, XorY } from "@/types";
+import { D3Selection, Point, ScaleCategorical, ScaleNumeric } from "@/types";
 import { CurrOutput as PrevOutput } from "@/Chart/config/types";
 import { CoreLayer, CoreLayers, PredrawLayer, PredrawLayers, VisualLayer } from "../types";
 import { getInner } from "@/Chart/html/utils";
 import { AxisUtil, doXYStartEnd, makeObjXY, PositionUtil } from "@/helpers";
 import { CatScales, NumScales, Scales } from "./predraw/ScalesLayer";
-import { AxisConfiguration, ConfigurableCatAxis, ConfigurableNumAxis } from "@/Chart/axes/types";
+import { AxisConfiguration, ConfigurableCatAxis, ConfigurableNumAxis, NumericalTickConfig } from "@/Chart/axes/types";
 import { ZoomProperties } from "./predraw/PredrawLayer";
 import { animationDuration } from "@/Chart/interactive/constants";
 import { scaleIsNumerical, scaleIsCategorical, scaleIsNestedCategorical, getScalesOnAxis } from "./helpers/scales";
 import { drawSVGLine } from "./helpers/svg";
+import { Axis, NumberValue } from "@/d3";
 
-// TODO remove when adding mathjax and zoom layer
-// declare const MathJax: any;
+declare const MathJax: any;
 
 export class AxesLayer extends Layer {
   private zoomCallbacks: (() => Promise<void>)[] = [];
@@ -54,15 +54,19 @@ export class AxesLayer extends Layer {
       const [currAxisCfg, ...restAxisCfg] = axisCfg;
 
       const axisCons = position.pick(axis.pick(axisConstructors));
-      let axisCall: d3.Axis<string> | d3.Axis<d3.NumberValue>
+      let axisCall: Axis<string> | Axis<NumberValue>
+
       if (currAxisCfg.type === "categorical") {
-        axisCall = axisCons(scale.scale as ScaleCategorical);
+        const { tick } = currAxisCfg;
+        axisCall = axisCons(scale.scale as ScaleCategorical)
+          .tickFormat(tick.formatter);
       } else {
+        const { tick } = currAxisCfg;
         axisCall = axisCons(scale.scale as ScaleNumeric)
-          .ticks(currAxisCfg.tick.count);
+          .ticks(tick.count)
+          .tickFormat(tick.enableMathJax ? () => "" : this.formatNumTick(currAxisCfg.tick));
       }
 
-      // TODO enableMathJax
       // TODO default tick counts based on width of element
       axisCall
         .tickSize(currAxisCfg.tick.size)
@@ -82,6 +86,14 @@ export class AxesLayer extends Layer {
         .attr("transform", `translate(${axisTr["x"]}, ${axisTr["y"]})`)
         .call(axisCall);
       axisGElement.select(".domain").style("stroke-opacity", 0);
+
+      if (currAxisCfg.type === "numerical" && currAxisCfg.tick.enableMathJax) {
+        const scale = (axisCall as Axis<NumberValue>).scale() as ScaleNumeric;
+        if (axis.curr() !== "x") {
+          console.warn("enableMathJax is currently only implemented for the x axis");
+        }
+        this.drawMathJaxTicks(scale, currAxisCfg.tick, axisGElement);
+      }
 
       if (addZoom && currAxisCfg.type === "numerical") {
         const zoom = async () => {
@@ -271,37 +283,40 @@ export class AxesLayer extends Layer {
     return valueSC >= minSC && valueSC <= maxSC;
   }
 
-  // TODO
-  // private drawMathJaxTicks = (
-  //   scale: ScaleNumeric,
-  //   tickConfig: TickConfigBase<number>,
-  //   tickFormatter: TickFormatter<number>,
-  //   axisGElement: d3.Selection<SVGGElement, Point, null, undefined>,
-  // ) => {
-  //   console.warn(
-  //     "enableMathJax is currently not compatible with zoom layer" +
-  //     " and is only available for the x axis"
-  //   );
-  //   axisGElement
-  //     .selectAll("g")
-  //     .data(scale.ticks(tickConfig.count))
-  //     .append("foreignObject")
-  //     .attr("width", 50)
-  //     .attr("height", 50)
-  //     .attr("x", 0)
-  //     .attr("y", tickConfig.padding)
-  //     .append("xhtml:span")
-  //     .attr("class", "tick-mathjax")
-  //     .text((d, i) => tickFormatter(d, i));
-  //   MathJax.typesetPromise().then(() => {
-  //     const spanNodes = this.coreLayers[CoreLayer.Svg]
-  //       .selectAll("span.tick-mathjax")
-  //       .nodes() as HTMLSpanElement[];
-  //     spanNodes.forEach(sn => {
-  //       const { width } = sn.getBoundingClientRect();
-  //       const foreignObject = sn.parentElement! as unknown as SVGForeignObjectElement;
-  //       foreignObject.x.baseVal.value = - width / 2;
-  //     });
-  //   });
-  // };
+  private drawMathJaxTicks = (
+    scale: ScaleNumeric,
+    tickConfig: NumericalTickConfig,
+    axisGElement: d3.Selection<SVGGElement, Point, null, undefined>,
+  ) => {
+    axisGElement
+      .selectAll("g")
+      .data(scale.ticks(tickConfig.count))
+      .append("foreignObject")
+      .attr("width", 50)
+      .attr("height", 50)
+      .attr("x", 0)
+      .attr("y", tickConfig.translate)
+      .append("xhtml:span")
+      .attr("class", "tick-mathjax")
+      .text(this.formatNumTick(tickConfig));
+    MathJax.typesetPromise().then(() => {
+      const spanNodes = this.coreLayers[CoreLayer.Svg]
+        .selectAll("span.tick-mathjax")
+        .nodes() as HTMLSpanElement[];
+      spanNodes.forEach(sn => {
+        const { width } = sn.getBoundingClientRect();
+        const foreignObject = sn.parentElement! as unknown as SVGForeignObjectElement;
+        foreignObject.x.baseVal.value = - width / 2;
+      });
+    });
+  };
+
+  private formatNumTick = (tickCfg: NumericalTickConfig) => {
+    const { formatter } = tickCfg;
+    if (typeof formatter === "string") {
+      return d3.format(formatter);
+    } else {
+      return (val: NumberValue, i: number) => formatter(val as number, i);
+    }
+  }
 }

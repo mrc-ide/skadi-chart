@@ -41,21 +41,19 @@ export type This<Flags extends CurrFlags, CType extends ChartType> =
   Omit<Axes<Flags, CType>, MethodsToRemove<Flags>>
 
 
-
+export type TickFormatterFn<T> = (val: T, idx: number) => string
 export type BaseTickConfig = {
   translate: number,
   size: number,
-  enableMathJax: boolean,
 }
 export type NumericalTickConfig = {
   count: number,
-}
-export type TickConfig<T> = (
-  T extends number ? NumericalTickConfig : {}
-) & {
-  formatter: (val: T, idx: number) => string
+  formatter: string | TickFormatterFn<number>,
+  enableMathJax: boolean,
 } & BaseTickConfig
-
+export type CategoricalTickConfig = {
+  formatter: TickFormatterFn<string>
+} & BaseTickConfig
 
 
 export type BaseAxisConfiguration = {
@@ -71,13 +69,13 @@ export type ConfigurableNumAxisOptions = (
 
 export type ConfigurableNumAxis = {
   domain: number[],
-  tick: TickConfig<number>,
+  tick: NumericalTickConfig,
 } & ConfigurableNumAxisOptions
 
 export type ConfigurableCatAxis = {
   innerPadding: number,
   domain: string[],
-  tick: TickConfig<string>,
+  tick: CategoricalTickConfig,
   borders: { strokeWidth: number },
 } & BaseAxisConfiguration
 
