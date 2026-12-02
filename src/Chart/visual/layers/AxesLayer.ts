@@ -6,7 +6,7 @@ import { CoreLayer, CoreLayers, PredrawLayer, PredrawLayers, VisualLayer } from 
 import { getInner } from "@/Chart/html/utils";
 import { AxisUtil, doXYStartEnd, makeObjXY, PositionUtil } from "@/helpers";
 import { CatScales, NumScales, Scales } from "./predraw/ScalesLayer";
-import { AxisConfiguration, CategoricalTickConfig, ConfigurableCatAxis, ConfigurableNumAxis, NumericalTickConfig, TickFormatterFn } from "@/Chart/axes/types";
+import { AxisConfiguration, ConfigurableCatAxis, ConfigurableNumAxis, NumericalTickConfig } from "@/Chart/axes/types";
 import { ZoomProperties } from "./predraw/PredrawLayer";
 import { animationDuration } from "@/Chart/interactive/constants";
 import { scaleIsNumerical, scaleIsCategorical, scaleIsNestedCategorical, getScalesOnAxis } from "./helpers/scales";
@@ -54,7 +54,7 @@ export class AxesLayer extends Layer {
       const [currAxisCfg, ...restAxisCfg] = axisCfg;
 
       const axisCons = position.pick(axis.pick(axisConstructors));
-      let axisCall: d3.Axis<string> | d3.Axis<d3.NumberValue>
+      let axisCall: Axis<string> | Axis<NumberValue>
 
       if (currAxisCfg.type === "categorical") {
         const { tick } = currAxisCfg;
@@ -313,6 +313,10 @@ export class AxesLayer extends Layer {
 
   private formatNumTick = (tickCfg: NumericalTickConfig) => {
     const { formatter } = tickCfg;
-    return typeof formatter === "string" ? d3.format(formatter) : formatter
+    if (typeof formatter === "string") {
+      return d3.format(formatter);
+    } else {
+      return (val: NumberValue, i: number) => formatter(val as number, i);
+    }
   }
 }

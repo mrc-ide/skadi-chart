@@ -1,6 +1,5 @@
 import { Prettify, XY } from "@/types"
 import { Axes } from "./Axes"
-import { NumberValue } from "@/d3"
 
 
 export type CurrAxis = "xBottom" | "xTop" | "yLeft" | "yRight" | "none"
@@ -50,7 +49,7 @@ export type BaseTickConfig = {
 }
 export type NumericalTickConfig = {
   count: number,
-  formatter: string | TickFormatterFn<NumberValue>
+  formatter: string | TickFormatterFn<number>
 } & BaseTickConfig
 export type CategoricalTickConfig = {
   formatter: TickFormatterFn<string>
