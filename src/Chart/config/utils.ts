@@ -154,12 +154,12 @@ export const validateDomainInclusion = (prevOutput: PrevOutput) => {
         const coords = point[ax];
         for (let i = 0; i < coords.length; i++) {
           const axisCfg = prevOutput.chart[ax][position][i];
-          const { type: axisType } = axisCfg;
-          if (!axisType) throw new Error(`Axis type not found for ${axisName}`);
+          if (!axisCfg) throw new Error(`Axis config not found for ${axisName}`);
+          const axisType = axisCfg.type;
           if (axisType === "numerical") {
             const coord = coords[i] as number;
             if (coord < axisCfg.domain[0] || coord > axisCfg.domain[1]) {
-              throw new Error(`Coordinate ${coord} out of domain for ${axisType} axis on ${axisName}`);
+              throw new Error(`Coordinate ${coord} not in domain for ${axisType} axis on ${axisName}`);
             }
           } else if (axisType === "categorical") {
             if (!axisCfg.domain.includes(coords[i] as string)) {

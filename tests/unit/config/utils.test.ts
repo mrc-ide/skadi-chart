@@ -1,7 +1,108 @@
-import { deepAssignRecordIfDefined } from "@/Chart/config/utils";
+import { defCatAxis, defNumAxis } from "@/Chart/axes/defaults";
+import { ChartSettings } from "@/Chart/axes/types";
+import { deepAssignRecordIfDefined, validateDomainInclusion } from "@/Chart/config/utils";
+import type { CurrOutput as DataOutput, Lines } from "@/Chart/data/types";
 import { DeepPartialRecord } from "@/types";
 
+const bounds = { width: 0, height: 0, margin: { x: { start: 0, end: 0 }, y: { start: 0, end: 0 } } };
+
+const makeOutput = (lines: Lines): DataOutput => {
+  return {
+    chart: {
+      x: {
+        start: [
+          { ...defCatAxis, domain: ["A", "B"] },
+          { ...defCatAxis, domain: ["X", "Y"] },
+          { ...defNumAxis, domain: [0, 10] },
+        ],
+        end: [{ ...defNumAxis, domain: [100, 200] }],
+      },
+      y: {
+        start: [
+          { ...defCatAxis, domain: ["C", "D"] },
+          { ...defCatAxis, domain: ["V", "W"] },
+          { ...defNumAxis, domain: [20, 30] },
+        ],
+        end: [{ ...defNumAxis, domain: [300, 400] }],
+      }
+    } as ChartSettings,
+    baseState: {
+      id: "test",
+      getHtmlId: () => "test",
+      element: document.createElement("div"),
+      bounds,
+      clipPathBounds: bounds,
+    },
+    dataState: { lines, scatterPoints: [], bars: [] },
+  };
+};
+
+const validPointsWithNestedCatCatNum = [
+  { x: ["A", "X", 0], y: ["C", "V", 20] },
+  { x: ["B", "Y", 10], y: ["D", "W", 30] },
+];
+
 describe("config utils", () => {
+  describe("validateDomainInclusion", () => {
+    test("accepts empty input and empty lines", () => {
+      expect(() => validateDomainInclusion(makeOutput([]))).not.toThrow();
+      expect(() => validateDomainInclusion(makeOutput([{ points: [], style: {} }]))).not.toThrow();
+    });
+
+    test("accepts nested categorical values and numerical boundaries", () => {
+      const lines: Lines = [{
+          points: [...validPointsWithNestedCatCatNum],
+          style: {},
+        },
+      ];
+
+      expect(() => validateDomainInclusion(makeOutput(lines))).not.toThrow();
+    });
+
+    test("accepts outer-only coordinates", () => {
+      const lines: Lines = [{ points: [{ x: ["A"], y: ["C"] }, { x: ["B"], y: ["D"] }], style: {} }];
+
+      expect(() => validateDomainInclusion(makeOutput(lines))).not.toThrow();
+    });
+
+    test("rejects more coordinates than configured axes", () => {
+      const lines: Lines = [{
+        points: [{ x: ["A", "X", 0, 1], y: ["C", "V", 20] }],
+        style: {},
+      }];
+
+      expect(() => validateDomainInclusion(makeOutput(lines))).toThrow("Axis config not found for xBottom");
+    });
+
+    test("checks every point and nested domain", () => {
+      expect(() => validateDomainInclusion(makeOutput([{ points: [...validPointsWithNestedCatCatNum], style: {} }]))).not.toThrow();
+
+      for (const coords of [["missing"], ["C", "missing"], ["C", "V", -100], ["C", "missing", 20]]) {
+        const lines: Lines = [{
+          points: [...validPointsWithNestedCatCatNum, { x: ["A", "X", 0], y: coords }],
+          style: {},
+        }];
+
+        expect(() => validateDomainInclusion(makeOutput(lines))).toThrow(/not in domain/);
+      }
+    });
+
+    test("uses the domains of explicitly selected axes", () => {
+      const lines: Lines = [{
+        axisName: { x: "xTop", y: "yRight" },
+        points: [{ x: [100], y: [300] }],
+        style: {},
+      }];
+
+      expect(() => validateDomainInclusion(makeOutput(lines))).not.toThrow();
+      lines[0].points[0].x = [-1000];
+      expect(() => validateDomainInclusion(makeOutput(lines))).toThrow(/not in domain.*xTop/);
+      lines[0].points[0].x = [100];
+      lines[0].points[0].y = [-1000];
+      expect(() => validateDomainInclusion(makeOutput(lines))).toThrow(/not in domain.*yRight/);
+    });
+  });
+
   describe("deepAssignRecordIfDefined", () => {
     test("assigns shallow defined values and skips undefined", () => {
       const target = { a: 1, b: "keep" };

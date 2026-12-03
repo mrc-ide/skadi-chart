@@ -35,6 +35,7 @@ export class Data<CType extends ChartType, Flags extends CurrFlags> {
   };
 
   registerPoints = (scatterPoints: ScatterPoints) => {
+    // TODO validate points as per lines above
     this.scatterPoints.push(...scatterPoints);
     type NewFlags = MixNewFlags<CurrFlags, Flags, { hasPoints: true }>;
     return this as This<CType, NewFlags>;
