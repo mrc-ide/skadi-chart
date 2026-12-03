@@ -124,7 +124,7 @@ export class AxesLayer extends Layer {
       recurseDraw(
         axis, position,
         `${axis.curr()}-${position.curr()}`, scale, c,
-        c.length === 1
+        c.length === 1 && c[0].type === "numerical"
       );
     });
 
