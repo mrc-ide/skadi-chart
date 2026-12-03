@@ -1,18 +1,19 @@
 import { Layer } from "@/Chart/visual/layers/Layer";
 import { CurrOutput as PrevOutput } from "@/Chart/config/types";
 import { CoreLayer, CoreLayers, VisualLayer } from "../types";
-import { ChartType, D3Selection, Point } from "@/types";
+import { D3Selection, Point } from "@/types";
 import { customLineGenerator } from "./helpers/lines";
 import { LinesLayer } from "./predraw/LinesLayer";
 import { animationDuration } from "@/Chart/interactive/constants";
+import { ZoomProperties } from "./predraw/PredrawLayer";
 
-export class TracesLayer<M> extends Layer<M> {
+export class TracesLayer extends Layer {
   private traces: D3Selection<SVGPathElement>[] = [];
   
   constructor(
-    private prevOutput: PrevOutput<M>,
+    private prevOutput: PrevOutput,
     private coreLayers: CoreLayers,
-    private linesLayer: LinesLayer<M, ChartType>,
+    private linesLayer: LinesLayer,
   ) {
     super();
   };
@@ -21,7 +22,7 @@ export class TracesLayer<M> extends Layer<M> {
     const { getHtmlId } = this.prevOutput.baseState;
 
     this.traces = this.linesLayer.linesDC.map((lDC, index) => {
-      const linePathSC = this.toPath(this.linesLayer.currLinesSC[index]);
+      const linePathSC = this.toPath(this.linesLayer.currLinesSC[index].points);
       return this.coreLayers[CoreLayer.BaseLayer].append("path")
         .attr("id", `${getHtmlId(VisualLayer.Trace)}-${index}`)
         .attr("pointer-events", "none")
@@ -34,7 +35,7 @@ export class TracesLayer<M> extends Layer<M> {
     });
   };
 
-  zoom = async () => {
+  zoom = async (_z: ZoomProperties) => {
     const promises: Promise<void>[] = [];
     for (let i = 0; i < this.linesLayer.linesDC.length; i++) {
       const promise = this.traces[i]
@@ -52,7 +53,7 @@ export class TracesLayer<M> extends Layer<M> {
   // Replace traces using newly re-calculated lines, without the user knowing.
   afterZoom = () => {
     this.traces.forEach((t, index) => {
-      t.attr("d", this.toPath(this.linesLayer.currLinesSC[index]))
+      t.attr("d", this.toPath(this.linesLayer.currLinesSC[index].points))
     });
   };
 

@@ -1,15 +1,24 @@
-import { ChartType, Point, Prettify, WithExtensions } from "@/types"
+import { Prettify, SkadiPoint } from "@/types"
 import { Data } from "./Data"
-import { CurrOutputs as PrevOutputs } from "../base/types"
+import { CurrOutput as PrevOutput } from "../html/types"
+import { AxisName, ChartType, ExtendsAxis } from "../axes/types"
 
 
 
-export type CurrFlags = { hasLines: boolean, hasPoints: boolean }
-export type DefaultCurrFlags = Prettify<{ hasLines: false, hasPoints: false }>
+export type CurrFlags = {
+  hasLines: boolean,
+  hasPoints: boolean,
+  hasBars: boolean,
+}
+export type DefaultCurrFlags = Prettify<{
+  hasLines: false,
+  hasPoints: false,
+  hasBars: false,
+}>
 
 
 
-export type This<M, T extends ChartType, Flags extends CurrFlags> = Data<M, T, Flags>
+export type This<T extends ChartType, Flags extends CurrFlags> = Data<T, Flags>
 
 
 
@@ -21,17 +30,18 @@ type LineStyle = {
   fillColor?: string,
   fillOpacity?: number
 }
-type LineConfigBase<M> = {
-  points: Point[],
-  style: LineStyle,
-  metadata?: M,
-  fill?: boolean
+export type AxisNames = {
+  x: ExtendsAxis<"xBottom" | "xTop">,
+  y: ExtendsAxis<"yLeft" | "yRight">,
 }
-type ChartTypeToLineConfig<M> = WithExtensions<{
-  [K in ChartType]: LineConfigBase<M>
-}, ["category"]>
-export type LineConfig<M, T extends ChartType> = ChartTypeToLineConfig<M>[T]
-export type Lines<M, T extends ChartType> = LineConfig<M, T>[]
+type LineConfig = {
+  points: SkadiPoint[],
+  style: LineStyle,
+  metadata?: any,
+  fill?: boolean,
+  axisName?: Partial<AxisNames>,
+}
+export type Lines = LineConfig[]
 
 
 
@@ -40,26 +50,37 @@ export type ScatterPointStyle = {
   color?: string,
   opacity?: number,
 }
-type ScatterPointConfigBase<M> = {
+type ScatterPointConfig = {
   style: ScatterPointStyle,
-  metadata?: M
-} & Point
-type ChartTypeToScatterPointConfig<M> = WithExtensions<{
-  [K in ChartType]: ScatterPointConfigBase<M>
-}, ["category"]>
-type ScatterPointConfig<M, T extends ChartType> =
-  ChartTypeToScatterPointConfig<M>[T]
-export type ScatterPoints<M, T extends ChartType> = ScatterPointConfig<M, T>[];
+  metadata?: any
+} & SkadiPoint
+export type ScatterPoints = ScatterPointConfig[];
+
+
+export type BarStyle = {
+  color?: string,
+  opacity?: number,
+}
+type BarConfig = {
+  metadata?: any,
+  baseAxis: AxisName,
+  valueAxis: AxisName,
+  base: string[],
+  stack: {
+    range: number[],
+    style: BarStyle,
+  }[]
+}
+export type Bars = BarConfig[];
 
 
 
-export type CurrState<M, T extends ChartType> = {
-  lines: Lines<M, T>,
-  scatterPoints: ScatterPoints<M, T>
+export type CurrState = {
+  lines: Lines,
+  scatterPoints: ScatterPoints,
+  bars: Bars,
 }
 
-export type CurrOutputs<M> = {
-  [K in ChartType]: PrevOutputs[K] & { dataState: CurrState<M, K> }
-}
-
-export type CurrOutput<M> = CurrOutputs<M>[ChartType]
+export type CurrOutput = {
+  dataState: CurrState
+} & PrevOutput

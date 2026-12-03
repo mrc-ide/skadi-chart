@@ -1,38 +1,48 @@
-import { ChartType } from "@/types";
 import {
   DefaultCurrFlags,
   CurrFlags,
   CurrOutput,
   CurrState,
-  This
+  This,
+  InteractiveLayers,
+  InteractiveLayer
 } from "./types";
 import { End } from "../end/End";
 import { CurrFlags as PrevFlags, CurrOutput as PrevOutput } from "../visual/types";
+import { ChartType } from "../axes/types";
+import { ZoomLayer } from "./layers/ZoomLayer";
 
-export class Interactive<M, T extends ChartType, Flags extends CurrFlags> {
-  private constructor(private prevOutput: PrevOutput<M>) {};
+export class Interactive<CType extends ChartType, Flags extends CurrFlags> {
+  private interactiveLayers: InteractiveLayers = {
+    [InteractiveLayer.Zoom]: null,
+  };
 
-  static start<M, T extends ChartType, PFlags extends PrevFlags>(
-    prevOutput: PrevOutput<M>
+  private constructor(private prevOutput: PrevOutput) {};
+
+  static start<CType extends ChartType, PFlags extends PrevFlags>(
+    prevOutput: PrevOutput
   ) {
     type NewFlags = DefaultCurrFlags<PFlags>
-    return new Interactive<M, T, NewFlags>(prevOutput) as This<M, T, NewFlags>
+    return new Interactive<CType, NewFlags>(prevOutput) as This<CType, NewFlags>
   };
 
   addZoom() {
-    return this as This<M, T, Flags>;
+    this.interactiveLayers[InteractiveLayer.Zoom] = new ZoomLayer(this.prevOutput);
+    return this as This<CType, Flags>;
   };
 
   addTooltips() {
-    return this as This<M, T, Flags>;
+    return this as This<CType, Flags>;
   };
 
   end() {
-    const interactiveState: CurrState = {};
+    const interactiveState: CurrState = {
+      interactiveLayers: this.interactiveLayers
+    };
     const output = {
       ...this.prevOutput,
       interactiveState,
-    } as CurrOutput<M>;
-    return new End<M, T, Flags>(output);
+    } as CurrOutput;
+    return new End<CType, Flags>(output);
   };
 }
