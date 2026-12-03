@@ -7,12 +7,14 @@ export type CurrAxisNoNone = Exclude<CurrAxis, "none">
 export type AxisName = CurrAxisNoNone
 export type ExtendsAxis<T extends CurrAxisNoNone> = T
 export type CurrFlags = {
-  axis: CurrAxis
-  numerical: Record<Exclude<CurrAxis, "none">, boolean>
+  axis: CurrAxis,
+  numerical: Record<Exclude<CurrAxis, "none">, boolean>,
+  hasAnyCategorical: boolean,
 }
 export type DefaultCurrFlags = Prettify<{
   axis: "none",
-  numerical: Record<Exclude<CurrAxis, "none">, false>
+  numerical: Record<Exclude<CurrAxis, "none">, false>,
+  hasAnyCategorical: false,
 }>
 type AllMethods = keyof Axes<any, any>
 type Method<M extends AllMethods> = M

@@ -1,12 +1,18 @@
-import { CurrOutput as PrevOutput } from "../axes/types";
+import { CurrFlags as PrevFlags, CurrOutput as PrevOutput } from "../axes/types"
 import { Prettify, XY } from "@/types"
 import { Html } from "./Html"
 import { ChartType } from "../axes/types"
 
 
 
-export type CurrFlags = { hasElement: boolean }
-export type DefaultCurrFlags = Prettify<{ hasElement: false }>
+export type CurrFlags = {
+  hasElement: boolean
+} & PrevFlags
+export type DefaultCurrFlags<PFlags extends PrevFlags> = Prettify<
+  {
+    hasElement: false
+  } & PFlags
+>
 type AllMethods = keyof Html<any, any>
 type Method<M extends AllMethods> = M
 
