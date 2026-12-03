@@ -10,7 +10,7 @@ import {
   This,
 } from "./types";
 import { Config } from "../config/Config";
-import { CurrOutput as PrevOutput } from "../html/types";
+import { CurrOutput as PrevOutput, CurrFlags as PrevFlags } from "../html/types";
 import { ChartType } from "../axes/types";
 
 export class Data<CType extends ChartType, Flags extends CurrFlags> {
@@ -20,8 +20,11 @@ export class Data<CType extends ChartType, Flags extends CurrFlags> {
   
   private constructor(private prevOutput: PrevOutput) {};
 
-  static start = <T extends ChartType>(prevOutput: PrevOutput) => {
-    return new Data<T, DefaultCurrFlags>(prevOutput) as This<T, DefaultCurrFlags>;
+  static start = <T extends ChartType, PFlags extends PrevFlags>(
+    prevOutput: PrevOutput
+  ) => {
+    type NewFlags = DefaultCurrFlags<PFlags>
+    return new Data<T, NewFlags>(prevOutput) as This<T, NewFlags>;
   };
 
   registerLines = (lines: Lines) => {

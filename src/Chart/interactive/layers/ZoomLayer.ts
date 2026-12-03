@@ -2,24 +2,29 @@ import * as d3 from "@/d3";
 import { Layer } from "@/Chart/visual/layers/Layer";
 import { CoreLayer, PredrawLayer, CurrOutput as PrevOutput } from "@/Chart/visual/types";
 import { getInner } from "@/Chart/html/utils";
-import { InteractiveLayer } from "../types";
+import { CurrFlags, InteractiveLayer } from "../types";
 import { D3Selection, Point, ScaleNumeric, XorY } from "@/types";
 import { doStartEnd, doXY, doXYStartEnd, makeObjXY, makeObjXYStartEnd } from "@/helpers";
 import { ZoomProperties } from "@/Chart/visual/layers/predraw/PredrawLayer";
 
-export type ZoomOptions = {
-  lockAxis?: XorY,
+export type ZoomArgs<Flags extends CurrFlags> = {
+  lockAxis?: Flags["hasAnyCategorical"] extends true ? never : XorY,
 }
 
-export class ZoomLayer extends Layer {
+type ZoomOptions = {
+  lockAxis?: XorY
+}
+
+export class ZoomLayer<Flags extends CurrFlags> extends Layer {
   private zooming = false;
   private brushLayer: D3Selection<SVGGElement> | null = null;
   private selectionMask: D3Selection<SVGRectElement> | null = null;
   private overlay: D3Selection<SVGRectElement> | null = null;
+  private options: ZoomOptions = {};
 
   constructor(
     private prevOutput: PrevOutput,
-    private options: ZoomOptions,
+    private args: ZoomArgs<Flags>,
   ) {
     super();
   };
@@ -35,19 +40,25 @@ export class ZoomLayer extends Layer {
       });
       return anyCategorical;
     });
+
     if (isAxisCategorical.x && isAxisCategorical.y) {
+      // both categorical so zoom is impossible
       throw new Error(
         "You have tried to add the zoom layer for a chart that "
         + "cannot zoom in either axis because both x and y are "
         + "categorical"
       );
+    } else if (!isAxisCategorical.x && !isAxisCategorical.y) {
+      // both numeric, just take user input
+      this.options.lockAxis = this.args.lockAxis;
+    } else {
+      // exactly one categorical so lock that axis
+      doXY(ax => {
+        if (isAxisCategorical[ax]) {
+          this.options.lockAxis = ax;
+        }
+      });
     }
-
-    doXY(ax => {
-      if (isAxisCategorical[ax]) {
-        this.options.lockAxis = ax;
-      }
-    });
 
     const { bounds, getHtmlId } = this.prevOutput.baseState;
     const { x: xInner, y: yInner } = getInner(bounds);

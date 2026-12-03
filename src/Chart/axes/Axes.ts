@@ -58,7 +58,8 @@ export class Axes<Flags extends CurrFlags, CType extends ChartType> {
     this.chartCfg[axis][position].push(deepCopy(chartCfgDefs["categorical"]));
 
     type NewChartType = MixNewChartType<Flags, CType, "categorical">
-    return this as This<Flags, NewChartType>
+    type NewFlags = MixNewFlags<CurrFlags, Flags, { hasAnyCategorical: true }>
+    return this as This<NewFlags, NewChartType>
   };
   numerical = () => {
     const { axis, position } = userAxisToAxPos(this.currAxis as CurrAxisNoNone);
@@ -74,6 +75,6 @@ export class Axes<Flags extends CurrFlags, CType extends ChartType> {
     const output: CurrOutput = {
       chartCfg: this.chartCfg
     };
-    return Html.start<CType>(output);
+    return Html.start<CType, Flags>(output);
   }
 };

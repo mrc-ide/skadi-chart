@@ -1,4 +1,4 @@
-import { CurrOutput as PrevOutput } from "../axes/types";
+import { CurrOutput as PrevOutput, CurrFlags as PrevFlags } from "../axes/types";
 import { CurrOutput, CurrState, Bounds, CurrFlags, DefaultCurrFlags, This } from "./types";
 import { Data } from "../data/Data";
 import { getInner } from "./utils";
@@ -15,8 +15,11 @@ export class Html<CType extends ChartType, Flags extends CurrFlags> {
   private bounds: Bounds | null = null;
   private clipPathBounds: Bounds | null = null;
 
-  static start = <CType extends ChartType>(prevOutput: PrevOutput) => {
-    return new Html<CType, DefaultCurrFlags>(prevOutput) as This<CType, DefaultCurrFlags>;
+  static start = <CType extends ChartType, PFlags extends PrevFlags>(
+    prevOutput: PrevOutput
+  ) => {
+    type NewFlags = DefaultCurrFlags<PFlags>
+    return new Html<CType, NewFlags>(prevOutput) as This<CType, NewFlags>;
   }
 
   private constructor(private prevOutput: PrevOutput) {
@@ -59,6 +62,6 @@ export class Html<CType extends ChartType, Flags extends CurrFlags> {
       ...this.prevOutput,
       baseState
     };
-    return Data.start<CType>(output);
+    return Data.start<CType, Flags>(output);
   };
 }
