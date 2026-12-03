@@ -1,5 +1,6 @@
 import * as d3 from "@/d3";
 import { AxisConfiguration, BaseAxisConfiguration, CategoricalTickConfig, NumericalTickConfig } from "./types";
+import { AxisNames } from "../data/types";
 
 const baseAxisConfiguration: BaseAxisConfiguration = {
   show: true,
@@ -47,3 +48,5 @@ export const chartDefs = {
   numerical: defNumAxis,
   categorical: defCatAxis,
 }
+
+export const defaultPos: AxisNames = { x: "xBottom", y: "yLeft" };

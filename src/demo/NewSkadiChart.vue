@@ -250,11 +250,11 @@ const renderChart = (chartType: ChartType) => {
       .configureDomain({
         x: {
           start: [[extents.x.lower, extents.x.upper]],
-          end: [[-2, 1]] // Unequal to ensure origin line does not overlap
+          end: [[extents.x.lower, extents.x.upper]],
         },
         y: {
           start: [[extents.y.lower, extents.y.upper]],
-          end: [[-200, 100]] // Unequal to ensure origin line does not overlap
+          end: [[extents.y.lower, extents.y.upper]],
         },
       })
       .configureTicks({
@@ -427,8 +427,8 @@ const renderChart = (chartType: ChartType) => {
         ] },
       })
       .configureDomain({
-        x: { start: [[extents.x.lower, extents.x.upper]] },
-        y: { start: [yCategories, [0.1, extents.y.upper]] }
+        x: { start: [[extents.x.lower, extents.x.upper + 0.1]] },
+        y: { start: [yCategories, [0.1, extents.y.upper + 0.1]] }
       })
       .configureTicks({
         x: { start: [{ count: 3 }] },
@@ -456,14 +456,10 @@ const renderChart = (chartType: ChartType) => {
       return l;
     });
 
-    const yLeftDomainSpan = extents.y.upper - extents.y.lower;
-    // Set the right y-axis domain to be a tenth of the y-axis left domain,
-    // so that we can see that lines are drawn with respect to their assigned axes.
-    const yRightDomain = { min: extents.y.lower, max: extents.y.lower + (yLeftDomainSpan/10) };
     const categoricalLine = {
       points: xCategories.map((x) => ({
         x: [x],
-        y: [Math.random() * (yRightDomain.max - yRightDomain.min) + yRightDomain.min],
+        y: [Math.random() * (extents.y.upper - extents.y.lower) + extents.y.lower],
       })),
       style: {
         strokeColor: "black",
@@ -495,7 +491,7 @@ const renderChart = (chartType: ChartType) => {
       })
       .configureDomain({
         x: { start: [xCategories, [extents.x.lower, extents.x.upper]] },
-        y: { start: [[extents.y.lower, extents.y.upper]], end: [[yRightDomain.min, yRightDomain.max]] }
+        y: { start: [[extents.y.lower, extents.y.upper]], end: [[extents.y.lower, extents.y.upper]] }
       })
       .configureTicks({
         x: { start: [{ size: 0, translate: 25 }, { count: 2, translate: 4 }] },

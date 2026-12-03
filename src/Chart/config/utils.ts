@@ -1,7 +1,9 @@
 import { DeepPartialRecord, Prettify, XY } from "@/types";
-import { doXYStartEnd } from "@/helpers";
+import { doXY, doXYStartEnd } from "@/helpers";
 import { AxisConfiguration, ChartSettings, StartEnd } from "../axes/types";
-import { CurrOutput as PrevOutput } from "@/Chart/data/types";
+import { Bars, CurrOutput as PrevOutput } from "@/Chart/data/types";
+import { userAxisToAxPos } from "../axes/utils";
+import { defaultPos } from "../axes/defaults";
 
 type Dict = Record<string, unknown>
 
@@ -138,4 +140,74 @@ export const validateDomainLog = (prevOutput: PrevOutput) => {
       })
     }
   });
+};
+
+// Ensure that coords lie within the configured domains
+// TODO: Validate domain inclusion for scatter plots.
+export const validateDomainInclusion = (prevOutput: PrevOutput) => {
+  // Validate lines domains
+  const lines = prevOutput.dataState.lines;
+  for (const line of lines) {
+    for (const point of line.points) {
+      doXY((ax) => {
+        const axisName = line.axisName?.[ax] ?? defaultPos[ax]
+        const { position } = userAxisToAxPos(axisName);
+        const coords = point[ax];
+        for (let i = 0; i < coords.length; i++) {
+          const axisCfg = prevOutput.chart[ax][position][i];
+          if (!axisCfg) throw new Error(`Axis config not found for ${axisName}`);
+          const axisType = axisCfg.type;
+          if (axisType === "numerical") {
+            const coord = coords[i] as number;
+            if (coord < axisCfg.domain[0] || coord > axisCfg.domain[1]) {
+              throw new Error(`Coordinate ${coord} not in domain for ${axisType} axis on ${axisName}`);
+            }
+          } else if (axisType === "categorical") {
+            if (!axisCfg.domain.includes(coords[i] as string)) {
+              throw new Error(`
+                Coordinate ${coords[i]} not in domain for ${axisType} axis on ${axisName}:
+                expected one of ${axisCfg.domain.join(", ")}
+              `);
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // Validate bars domains
+  const bars = prevOutput.dataState.bars;
+  for (const bar of bars) {
+    // Check base coords
+    const { axis: baseAx, position: basePos } = userAxisToAxPos(bar.baseAxis);
+    const baseCoords = bar.base;
+    for (let i = 0; i < baseCoords.length; i++) {
+      const baseAxisCfg = prevOutput.chart[baseAx][basePos][i];
+      if (!baseAxisCfg) throw new Error(`Axis config not found for ${bar.baseAxis}`);
+      const axisType = baseAxisCfg.type;
+      if (axisType !== "categorical") throw new Error(`Expected categorical axis for ${bar.baseAxis}`);
+      if (!baseAxisCfg.domain.includes(baseCoords[i])) {
+        throw new Error(`
+          Coordinate ${baseCoords[i]} not in domain for axis on ${bar.baseAxis}:
+          expected one of ${baseAxisCfg.domain.join(", ")}
+        `);
+      }
+    }
+    // Check the stack ranges against the first-level numerical scale on the value axis
+    const { axis: stackAx, position: stackPos } = userAxisToAxPos(bar.valueAxis);
+    for (const stack of bar.stack) {
+      const stackCoords = stack.range;
+      if (stackCoords.length !== 2) {
+        throw new Error(`Stack range must have exactly 2 coordinates`);
+      }
+      const stackAxisCfg = prevOutput.chart[stackAx][stackPos][0];
+      const axisType = stackAxisCfg.type;
+      if (axisType !== "numerical") throw new Error(`Expected numerical axis for ${bar.valueAxis}`);
+      stackCoords.forEach((c) => {
+        if (c < stackAxisCfg.domain[0] || c > stackAxisCfg.domain[1]) {
+          throw new Error(`Stack range ${stackCoords} not in domain for axis on ${bar.valueAxis}`);
+        }
+      });
+    }
+  }
 };
