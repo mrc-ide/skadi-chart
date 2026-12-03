@@ -1,6 +1,6 @@
 import { doXY } from "@/helpers";
 import { userAxisToAxPos } from "../axes/utils";
-import { Lines } from "./types";
+import { Bars, Lines, ScatterPoints } from "./types";
 import { defaultPos } from "../axes/defaults";
 import { CurrOutput as PrevOutput } from "../html/types";
 import { AxisConfiguration } from "../axes/types";
