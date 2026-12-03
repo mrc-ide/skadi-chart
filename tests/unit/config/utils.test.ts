@@ -1,5 +1,5 @@
 import { defCatAxis, defNumAxis } from "@/Chart/axes/defaults";
-import { ChartSettings } from "@/Chart/axes/types";
+import { AxesLevels, AxisConfiguration, ChartSettings } from "@/Chart/axes/types";
 import { deepAssignRecordIfDefined, validateDomainInclusion } from "@/Chart/config/utils";
 import type { CurrOutput as DataOutput, Lines } from "@/Chart/data/types";
 import { DeepPartialRecord } from "@/types";
@@ -37,13 +37,13 @@ const makeOutput = (lines: Lines): DataOutput => {
   };
 };
 
-const validPointsWithNestedCatCatNum = [
-  { x: ["A", "X", 0], y: ["C", "V", 20] },
-  { x: ["B", "Y", 10], y: ["D", "W", 30] },
-];
-
 describe("config utils", () => {
-  describe("validateDomainInclusion", () => {
+  describe("validateDomainInclusion for lines", () => {
+    const validPointsWithNestedCatCatNum = [
+      { x: ["A", "X", 0], y: ["C", "V", 20] },
+      { x: ["B", "Y", 10], y: ["D", "W", 30] },
+    ];
+
     test("accepts empty input and empty lines", () => {
       expect(() => validateDomainInclusion(makeOutput([]))).not.toThrow();
       expect(() => validateDomainInclusion(makeOutput([{ points: [], style: {} }]))).not.toThrow();
@@ -100,6 +100,64 @@ describe("config utils", () => {
       lines[0].points[0].x = [100];
       lines[0].points[0].y = [-1000];
       expect(() => validateDomainInclusion(makeOutput(lines))).toThrow(/not in domain.*yRight/);
+    });
+  });
+
+  describe("validateDomainInclusion for bars", () => {
+    const makeBarOutput = (): DataOutput => {
+      const output = makeOutput([]);
+      output.dataState.bars = [{
+        baseAxis: "xBottom",
+        valueAxis: "yRight",
+        base: ["A", "X"],
+        stack: [{ range: [300, 400], style: {} }],
+      }];
+      return output;
+    };
+
+    test("rejects when more nested coordinates than configured scales on the base axis", () => {
+      const output = makeBarOutput();
+      output.chart.x.start = [{ ...defCatAxis, domain: ["A", "B"] } as AxisConfiguration]
+      output.dataState.bars[0].base = ["A", "B"]
+
+      expect(() => validateDomainInclusion(output)).toThrow("Axis config not found for xBottom");
+    });
+
+    test("rejects a non-categorical base axis", () => {
+      const output = makeBarOutput();
+      output.dataState.bars[0].baseAxis = "xTop";
+
+      expect(() => validateDomainInclusion(output)).toThrow("Expected categorical axis for xTop");
+    });
+
+    test("rejects a base coordinate not included in its domain", () => {
+      const output = makeBarOutput();
+      output.dataState.bars[0].base[1] = "F";
+
+      expect(() => validateDomainInclusion(output)).toThrow(
+        /Coordinate F not in domain for axis on xBottom:\s+expected one of X, Y/
+      );
+    });
+
+    test("rejects a stack range without exactly two coordinates", () => {
+      const output = makeBarOutput();
+      output.dataState.bars[0].stack[0].range = [300];
+
+      expect(() => validateDomainInclusion(output)).toThrow("Stack range must have exactly 2 coordinates");
+    });
+
+    test("rejects a non-numerical value axis", () => {
+      const output = makeBarOutput();
+      output.dataState.bars[0].valueAxis = "yLeft";
+
+      expect(() => validateDomainInclusion(output)).toThrow("Expected numerical axis for yLeft");
+    });
+
+    test("rejects a stack range outside its domain", () => {
+      const output = makeBarOutput();
+      output.dataState.bars[0].stack[0].range = [300, 401];
+
+      expect(() => validateDomainInclusion(output)).toThrow("Stack range 300,401 not in domain for axis on yRight");
     });
   });
 
