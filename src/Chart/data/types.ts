@@ -1,6 +1,6 @@
+import { CurrFlags as PrevFlags, CurrOutput as PrevOutput } from "../html/types";
 import { Prettify, SkadiPoint } from "@/types"
 import { Data } from "./Data"
-import { CurrOutput as PrevOutput } from "../html/types"
 import { AxisName, ChartType, ExtendsAxis } from "../axes/types"
 
 
@@ -9,12 +9,14 @@ export type CurrFlags = {
   hasLines: boolean,
   hasPoints: boolean,
   hasBars: boolean,
-}
-export type DefaultCurrFlags = Prettify<{
-  hasLines: false,
-  hasPoints: false,
-  hasBars: false,
-}>
+} & PrevFlags
+export type DefaultCurrFlags<PFlags extends PrevFlags> = Prettify<
+  {
+    hasLines: false,
+    hasPoints: false,
+    hasBars: false,
+  } & PFlags
+>
 
 
 
