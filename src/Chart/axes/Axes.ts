@@ -10,7 +10,7 @@ import {
   NumericalOn,
   This,
   CurrOutput,
-  CurrAxisNoNone
+  CurrAxisNoNone,
 } from "./types";
 import { chartDefs } from "./defaults";
 import { Html } from "../html/Html";
