@@ -21,7 +21,7 @@ const defCatTickCfg = {
 
 const defNumTickCfg = {
   ...defTickCfg,
-  count: 10,
+  count: -1, // -1 denotes that the user has not configured this. Will be set based on chart width if not provided by the user
   // an SI-prefix with 2 significant figures and no trailing zeros, 42e6 -> 42M
   formatter: val => d3.format(".2~s")(val),
 } as const satisfies NumericalTickConfig;

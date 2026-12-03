@@ -62,12 +62,25 @@ export class AxesLayer extends Layer {
           .tickFormat(tick.formatter);
       } else {
         const { tick } = currAxisCfg;
-        axisCall = axisCons(scale.scale as ScaleNumeric)
+        const s = scale.scale as ScaleNumeric;
+
+        if (currAxisCfg.tick.count === -1) {
+          // If the user hasn't configured tick count,
+          // set a sensible default for tick count based on plot width/height
+
+          const range = s.range().toSorted((a, b) => a - b);
+          const size = range[1] - range[0];
+          let count = 10;
+          if (size < 450) count = 6;
+          if (size < 250) count = 3;
+          tick.count = count;
+        }
+
+        axisCall = axisCons(s)
           .ticks(tick.count)
           .tickFormat(tick.enableMathJax ? () => "" : this.formatNumTick(currAxisCfg.tick));
       }
 
-      // TODO default tick counts based on width of element
       axisCall
         .tickSize(currAxisCfg.tick.size)
         .tickPadding(currAxisCfg.tick.translate)

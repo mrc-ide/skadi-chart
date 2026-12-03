@@ -201,7 +201,7 @@ const renderChart = (chartType: ChartType) => {
         y: { start: [[extents.y.lower, extents.y.upper]] }
       })
       .configureTicks({
-        x: { start: [{ size: 10, translate: 10, count: 4, formatter: (val) => val.toFixed(1) }] },
+        x: { start: [{ size: 10, translate: 10, formatter: (val) => val.toFixed(1) }] },
         y: { start: [{ size: 10, translate: 10 }] }
       })
       .startVisual()
@@ -299,14 +299,8 @@ const renderChart = (chartType: ChartType) => {
         y: { start: [yCategories, [extents.y.lower, extents.y.upper]] }
       })
       .configureTicks({
-        x: { start: [
-          { formatter: (v) => v.toLowerCase(), translate: 15 },
-          { count: 3 }
-        ] },
-        y: { start: [
-          { formatter: (v) => v.toUpperCase(), translate: 40 },
-          { count: 3 }
-        ] },
+        x: { start: [{ formatter: (v) => v.toLowerCase(), translate: 15 }, {}] },
+        y: { start: [{ formatter: (v) => v.toUpperCase(), translate: 40 }, {}] },
       })
       .startVisual()
       .addAxes()
@@ -344,10 +338,7 @@ const renderChart = (chartType: ChartType) => {
         y: { start: [[extents.y.lower, extents.y.upper]] }
       })
       .configureTicks({
-        x: { start: [
-          { formatter: (v) => v.toLowerCase(), translate: 15 },
-          { count: 3 }
-        ] }
+        x: { start: [{ formatter: (v) => v.toLowerCase(), translate: 15 }, {}] }
       })
       .startVisual()
       .addAxes()
@@ -386,13 +377,8 @@ const renderChart = (chartType: ChartType) => {
         y: { start: [yCategories, [extents.y.lower, extents.y.upper]] }
       })
       .configureTicks({
-        x: { start: [
-          { count: 3 }
-        ] },
-        y: { start: [
-          { formatter: (v) => v.toUpperCase(), translate: 30 },
-          { count: 3 }
-        ] },
+        x: { start: [{}] },
+        y: { start: [{ formatter: (v) => v.toUpperCase(), translate: 30 }, {}] },
       })
       .startVisual()
       .addAxes()
@@ -431,7 +417,6 @@ const renderChart = (chartType: ChartType) => {
         y: { start: [yCategories, [0.1, extents.y.upper + 0.1]] }
       })
       .configureTicks({
-        x: { start: [{ count: 3 }] },
         y: { start: [
           { formatter: (v) => v.toUpperCase(), translate: 40 }, {}
         ] },
@@ -640,7 +625,7 @@ const renderChart = (chartType: ChartType) => {
         })
         .configureTicks({
           x: { start: [{ size: 10, translate: 10, enableMathJax: true, formatter: (num) => `$${num}^{1}$` }] },
-          y: { start: [{ size: 10, translate: 10, count: 4, formatter: ".2f" }] },
+          y: { start: [{ size: 10, translate: 10, formatter: ".2f" }] },
         })
         .startVisual()
         .addAxes()
