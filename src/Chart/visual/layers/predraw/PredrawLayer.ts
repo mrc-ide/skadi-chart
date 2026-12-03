@@ -8,7 +8,7 @@ export abstract class PredrawLayer {
   constructor() {};
 
   // brush lifecycle hooks
-  // note: brushEnd is the same as beforeZoom
+  // note: there is no 'brushEnd' because that purpose is fulfilled by beforeZoom
   brushStart() {};
 
   // zoom lifecycle hooks
