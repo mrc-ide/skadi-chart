@@ -183,8 +183,10 @@ export class AxesLayer extends Layer {
           && scaleIsCategorical(oppScales[0])
         ) {
           // Draw a broken line over the opposite axis's root categorical scale
-          Object.values(oppScales[0].categories).forEach((childScale) => {
-            drawSVGLine(this.baseLayer(), valueSC, axis, childScale.scale.range(), strokeWidth, color);
+          const oppAxRootCatScale = oppScales[0].scale;
+          oppAxRootCatScale.domain().forEach((cat) => {
+            const range = [oppAxRootCatScale(cat)!, oppAxRootCatScale(cat)! + oppAxRootCatScale.bandwidth()]
+            drawSVGLine(this.baseLayer(), valueSC, axis, range, strokeWidth, color);
           });
         } else {
           // No inter-segment gaps are required, so we can draw a single continuous line.
