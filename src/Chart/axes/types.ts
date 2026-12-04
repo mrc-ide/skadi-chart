@@ -66,17 +66,21 @@ export type BaseAxisConfiguration = {
   translate: number,
 }
 
+export type ConfigurableNumAxisOptions = (
+  | { log: true, drawOrigin: false }
+  | { log: false, drawOrigin: boolean }
+) & BaseAxisConfiguration
+
 export type ConfigurableNumAxis = {
-  drawOrigin: boolean,
   domain: number[],
   tick: TickConfig<number>,
-  log: boolean,
-} & BaseAxisConfiguration
+} & ConfigurableNumAxisOptions
 
 export type ConfigurableCatAxis = {
   innerPadding: number,
   domain: string[],
   tick: TickConfig<string>,
+  borders: { strokeWidth: number },
 } & BaseAxisConfiguration
 
 export type AxisConfiguration = 
@@ -94,7 +98,7 @@ export type StartEnd<T> = Record<StartOrEnd, T>
 
 export type AxesLevels = AxisConfiguration[]
 export type ChartType = XY<StartEnd<AxisType[]>>
-export type ChartConfig = XY<StartEnd<AxesLevels>>
+export type ChartSettings = XY<StartEnd<AxesLevels>>
 export type DefaultChartType = Prettify<XY<StartEnd<[]>>>
 
 
@@ -148,5 +152,5 @@ export type NumericalOn<
 
 
 export type CurrOutput = {
-  chartCfg: ChartConfig
+  chart: ChartSettings
 }
