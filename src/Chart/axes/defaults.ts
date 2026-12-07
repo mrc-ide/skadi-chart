@@ -1,5 +1,5 @@
 import * as d3 from "@/d3";
-import { AxisConfiguration, BaseAxisConfiguration, TickConfig } from "./types";
+import { AxisConfiguration, BaseAxisConfiguration, CategoricalTickConfig, NumericalTickConfig } from "./types";
 
 const baseAxisConfiguration: BaseAxisConfiguration = {
   show: true,
@@ -16,14 +16,14 @@ const defTickCfg = {
 const defCatTickCfg = {
   ...defTickCfg,
   formatter: val => val.toString(),
-} as const satisfies TickConfig<string>;
+} as const satisfies CategoricalTickConfig;
 
 const defNumTickCfg = {
   ...defTickCfg,
   count: 10,
   // an SI-prefix with 2 significant figures and no trailing zeros, 42e6 -> 42M
   formatter: val => d3.format(".2~s")(val),
-} as const satisfies TickConfig<number>;
+} as const satisfies NumericalTickConfig;
 
 export const defNumAxis: AxisConfiguration = {
   type: "numerical" as const,

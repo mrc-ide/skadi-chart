@@ -49,6 +49,16 @@ export class ZoomLayer extends Layer {
       }
     });
 
+    doXY(ax => {
+      doStartEnd(pos => {
+        const cfgArr = this.prevOutput.chart[ax][pos];
+        if (cfgArr.length === 0) return;
+        if (cfgArr.some(cfg => cfg.tick.enableMathJax)) {
+          console.warn("enableMathJax is currently not compatible with zoom layer");
+        };
+      });
+    });
+
     const { bounds, getHtmlId } = this.prevOutput.baseState;
     const { x: xInner, y: yInner } = getInner(bounds);
 
