@@ -11,6 +11,6 @@ export const snapMode: FreeDrawModeConfig = {
     .x(d => d[0])
     .y(d => d[1]),
 
-  // todo continue, implement same hooks but for
+  // todo continue, implement same hooks as smooth mode but for
   // snapping to pre defined values
 };
